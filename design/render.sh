@@ -4,9 +4,7 @@
 #         bash design/render.sh hero       （1枚だけ）
 set -euo pipefail
 cd "$(dirname "$0")"
-CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-OUT="../assets"
-mkdir -p "$OUT"
+mkdir -p ../assets
 
 # id 幅 高さ
 CARDS="
@@ -37,12 +35,8 @@ btn-apps 230 70
 footer 900 190
 "
 
-echo "$CARDS" | while read -r id w h; do
-  [ -z "$id" ] && continue
-  if [ $# -gt 0 ] && [ "$1" != "$id" ]; then continue; fi
-  "$CHROME" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=2 \
-    --default-background-color=00000000 --virtual-time-budget=8000 \
-    --window-size="$w,$h" --screenshot="$OUT/$id.png" \
-    "file://$PWD/cards.html?c=$id" >/dev/null 2>&1
-  echo "$OUT/$id.png"
-done
+if [ $# -gt 0 ]; then
+  CARDS="$(echo "$CARDS" | awk -v id="$1" '$1 == id')"
+  [ -n "$CARDS" ] || { echo "無いカード: $1" >&2; exit 1; }
+fi
+echo "$CARDS" | grep -v '^$' | node render.mjs
